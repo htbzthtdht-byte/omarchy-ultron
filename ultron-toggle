@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Open the Ultron HUD, or focus it if it is already on screen.
+set -euo pipefail
+
+url="http://127.0.0.1:5173/ultron"
+
+if ! systemctl --user is-active --quiet ultron.service; then
+  systemctl --user start ultron.service
+fi
+
+for _ in $(seq 1 60); do
+  if curl -fsS -o /dev/null --max-time 1 "$url"; then
+    break
+  fi
+  sleep 0.5
+done
+
+addr="$(hyprctl clients -j | python3 -c '
+import json, sys
+for client in json.load(sys.stdin):
+    title = (client.get("title") or "").strip().lower()
+    klass = (client.get("class") or "").strip().lower()
+    initial = (client.get("initialClass") or "").strip().lower()
+    classes = {klass, initial}
+    # Match only the app window. A page that merely mentions Ultron must not count.
+    if (
+        classes & {"ultron-hud", "chrome-127.0.0.1__ultron-default", "brave-127.0.0.1__ultron-default"}
+        or title == "ultron"
+        or title.startswith("ultron -")
+        or title.startswith("ultron —")
+    ):
+        print(client.get("address") or "")
+        break
+')"
+
+if [ -n "$addr" ]; then
+  # This Hyprland build runs dispatch as Lua, so a bare "address:" argument is a syntax error.
+  hyprctl eval "hl.dispatch(hl.dsp.focus({ window = \"address:${addr}\" }))"
+  exit 0
+fi
+
+exec /usr/bin/brave --class=ultron-hud --app="$url"

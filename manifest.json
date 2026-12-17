@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.htbzthtdht-byte.ultron",
+  "name": "Ultron",
+  "version": "1.0.0",
+  "author": "Peoples Digital",
+  "license": "MIT",
+  "description": "Open the Ultron HUD from the bar. Super+U does the same.",
+  "kinds": ["bar-widget", "service"],
+  "entryPoints": {
+    "barWidget": "BarWidget.qml",
+    "service": "Service.qml"
+  },
+  "barWidget": {
+    "displayName": "Ultron",
+    "description": "Open or focus the Ultron HUD",
+    "category": "AI",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}
